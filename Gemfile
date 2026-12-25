@@ -20,6 +20,7 @@ gem "propshaft"
 gem "puma"
 
 group :development, :test do
+  gem "erb_lint", "~> 0.9", require: false
   gem "pry-byebug"
   gem "pry-rails"
   gem "rspec-rails"

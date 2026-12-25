@@ -5,12 +5,69 @@ on:
     branches: [main]
   pull_request:
 
+# One job per bin/ci group, with matching names. Every check must be listed in
+# the deploy job's `needs`, or a failure would not stop a deployment.
 jobs:
-  test:
+  rubocop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bin/ci --group rubocop
+
+  dead-code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bin/ci --group dead-code
+
+  erb-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bin/ci --group erb-lint
+
+  stylelint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: bin/ci --group stylelint
+
+  zeitwerk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bin/ci --group zeitwerk
+
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bin/ci --group assets
+
+  tests:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:14
+        image: postgres:15
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_USER: postgres
@@ -19,24 +76,32 @@ jobs:
     env:
       PGHOST: 127.0.0.1
       PGUSER: postgres
-      RAILS_ENV: test
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - run: bin/rails db:create db:schema:load
-      - run: bin/rails spec
+      - run: bin/ci --group tests
 
-  lint:
+  accessibility:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_USER: postgres
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        ports: ["5432:5432"]
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - run: bundle exec rubocop
-      - run: bundle exec idiomatic-rails-dead-code
+      - run: bin/ci --group accessibility
 
   # Defined in security.yml, which also runs it every night.
   security:
@@ -45,7 +110,7 @@ jobs:
     uses: ./.github/workflows/security.yml
 
   deploy:
-    needs: [test, lint]
+    needs: [rubocop, dead-code, erb-lint, stylelint, zeitwerk, assets, tests, accessibility]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     concurrency: deploy
