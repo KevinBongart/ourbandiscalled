@@ -1,9 +1,9 @@
 name: Security
 
 # Dependency audits change their answer without a commit: they read the advisory
-# database on the day they run. ci.yml calls this workflow for pull requests and
+# databases on the day they run. ci.yml calls this workflow for pull requests and
 # pushes to main; the schedule reruns it on main every night, so an advisory
-# published against a gem already in production is noticed within a day.
+# published against a package already in use is noticed within a day.
 on:
   workflow_call:
   workflow_dispatch:
@@ -21,7 +21,8 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - run: bundle exec brakeman --no-pager
-      # Runs even when Brakeman failed, so one run reports everything.
-      - run: bundle exec bundle-audit check --update
-        if: ${{ !cancelled() }}
+      # For npm audit, which reads package-lock.json and installs nothing.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: bin/ci --group security

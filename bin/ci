@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 # The complete local verification command. Hosted CI runs one job per group,
 # named after it, so each check reports separately on a pull request. A new
 # group needs a job in .github/workflows/ci.yml, listed in the deploy job's
-# `needs`.
+# `needs`. `security` is the exception: an advisory published overnight should
+# turn CI red, not hold back a deployment.
 #
 #   bin/ci                         every group, in the order below
 #   bin/ci --group rubocop         Ruby style
@@ -16,8 +17,9 @@ cd "$(dirname "$0")/.."
 #   bin/ci --group assets          asset compilation
 #   bin/ci --group tests           RSpec, except the accessibility specs
 #   bin/ci --group accessibility   axe-core in headless Firefox
+#   bin/ci --group security        Brakeman, and known vulnerabilities in gems and npm packages
 
-groups=(rubocop dead-code erb-lint stylelint zeitwerk assets tests accessibility)
+groups=(rubocop dead-code erb-lint stylelint zeitwerk assets tests accessibility security)
 accessibility_specs=spec/features/accessibility_spec.rb
 
 export RAILS_ENV="${RAILS_ENV:-test}"
@@ -61,6 +63,15 @@ run_group() {
     accessibility)
       bin/rails db:create db:schema:load
       bundle exec rspec "$accessibility_specs"
+      ;;
+    security)
+      # Every scan runs even when one fails, so one run reports everything.
+      # npm audit covers development packages because there are no others.
+      local status=0
+      bundle exec brakeman --no-pager || status=1
+      bundle exec bundle-audit check --update || status=1
+      npm audit || status=1
+      return "$status"
       ;;
     *)
       echo "unknown CI group: $1" >&2

@@ -5,8 +5,8 @@ on:
     branches: [main]
   pull_request:
 
-# One job per bin/ci group, with matching names. Every check must be listed in
-# the deploy job's `needs`, or a failure would not stop a deployment.
+# One job per bin/ci group, with matching names. Every check except security must
+# be listed in the deploy job's `needs`, or a failure would not stop a deployment.
 jobs:
   rubocop:
     runs-on: ubuntu-latest
@@ -103,7 +103,8 @@ jobs:
           bundler-cache: true
       - run: bin/ci --group accessibility
 
-  # Defined in security.yml, which also runs it every night.
+  # Defined in security.yml, which also runs it every night. Left out of the
+  # deploy job's `needs` on purpose: a new advisory should not stop a deployment.
   security:
     permissions:
       contents: read
