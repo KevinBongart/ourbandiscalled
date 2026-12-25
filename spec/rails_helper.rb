@@ -14,7 +14,7 @@ VCR.configure do |c|
     c.configure_rspec_metadata!
     c.hook_into :webmock
     c.ignore_hosts 'example.com'
-    # Capybara's server and chromedriver talk over loopback.
+    # Capybara's server and geckodriver talk over loopback.
     c.ignore_localhost = true
 end
 
