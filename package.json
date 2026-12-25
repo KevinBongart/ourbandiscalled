@@ -1,0 +1,14 @@
+{
+  "name": "ourbandiscalled",
+  "private": true,
+  "devDependencies": {
+    "stylelint": "18.2.0",
+    "stylelint-config-recommended-scss": "18.0.0"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "lint:styles": "stylelint \"app/assets/stylesheets/**/*.css\""
+  }
+}
