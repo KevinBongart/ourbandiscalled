@@ -26,6 +26,15 @@ jobs:
           bundler-cache: true
       - run: bin/ci --group dead-code
 
+  erb-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bin/ci --group erb-lint
+
   zeitwerk:
     runs-on: ubuntu-latest
     steps:
@@ -85,7 +94,7 @@ jobs:
       - run: bin/ci --group accessibility
 
   deploy:
-    needs: [rubocop, dead-code, zeitwerk, assets, tests, accessibility]
+    needs: [rubocop, dead-code, erb-lint, zeitwerk, assets, tests, accessibility]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     concurrency: deploy
