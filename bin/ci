@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# The complete local verification command. Hosted CI runs one job per group,
+# named after it, so each check reports separately on a pull request. A new
+# group needs a job in .github/workflows/ci.yml, listed in the deploy job's
+# `needs`.
+#
+#   bin/ci                         every group, in the order below
+#   bin/ci --group rubocop         Ruby style
+#   bin/ci --group dead-code       definitions nothing uses
+#   bin/ci --group zeitwerk        autoloading
+#   bin/ci --group assets          asset compilation
+#   bin/ci --group tests           RSpec, except the accessibility specs
+#   bin/ci --group accessibility   axe-core in headless Firefox
+
+groups=(rubocop dead-code zeitwerk assets tests accessibility)
+accessibility_specs=spec/features/accessibility_spec.rb
+
+export RAILS_ENV="${RAILS_ENV:-test}"
+if [[ "$RAILS_ENV" != test ]]; then
+  echo 'bin/ci requires RAILS_ENV=test' >&2
+  exit 1
+fi
+
+export RUBOCOP_CACHE_ROOT="${RUBOCOP_CACHE_ROOT:-tmp/rubocop_cache}"
+
+run_group() {
+  echo "== $1 =="
+
+  case "$1" in
+    rubocop)
+      bundle exec rubocop
+      ;;
+    dead-code)
+      bundle exec idiomatic-rails-dead-code
+      ;;
+    zeitwerk)
+      bin/rails zeitwerk:check
+      ;;
+    assets)
+      # Compiled assets are removed again: Propshaft would otherwise serve them
+      # in development instead of the current source.
+      bin/rails assets:precompile
+      bin/rails assets:clobber
+      ;;
+    tests)
+      bin/rails db:create db:schema:load
+      bundle exec rspec --exclude-pattern "$accessibility_specs"
+      ;;
+    accessibility)
+      bin/rails db:create db:schema:load
+      bundle exec rspec "$accessibility_specs"
+      ;;
+    *)
+      echo "unknown CI group: $1" >&2
+      usage
+      ;;
+  esac
+}
+
+usage() {
+  local names="${groups[*]}"
+  echo "usage: bin/ci [--group ${names// /|}]" >&2
+  exit 1
+}
+
+if [[ $# -eq 0 ]]; then
+  for group in "${groups[@]}"; do
+    run_group "$group"
+  done
+elif [[ $# -eq 2 && "$1" == "--group" ]]; then
+  run_group "$2"
+else
+  usage
+fi
