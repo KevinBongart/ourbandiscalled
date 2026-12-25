@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:14
+        image: postgres:15
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_USER: postgres
@@ -25,8 +25,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - run: bin/rails db:create db:schema:load
-      - run: bin/rails spec
+      - run: bin/ci --group tests
 
   lint:
     runs-on: ubuntu-latest
@@ -35,8 +34,11 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-      - run: bundle exec rubocop
-      - run: bundle exec idiomatic-rails-dead-code
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: bin/ci --group code-quality
 
   deploy:
     needs: [test, lint]

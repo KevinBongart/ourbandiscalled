@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# The complete local verification command. Hosted CI runs the same groups, one
+# job each, so a check added here runs in both places.
+#
+#   bin/ci                         every group
+#   bin/ci --group code-quality    RuboCop, dead code, ERB Lint, Zeitwerk, Stylelint
+#   bin/ci --group tests           asset compilation, RSpec
+#
+# Arguments after the group are passed to RSpec.
+
+usage='usage: bin/ci [--group code-quality|tests] [RSpec arguments]'
+
+export RAILS_ENV="${RAILS_ENV:-test}"
+if [[ "$RAILS_ENV" != test ]]; then
+  echo 'bin/ci requires RAILS_ENV=test' >&2
+  exit 1
+fi
+
+export RUBOCOP_CACHE_ROOT="${RUBOCOP_CACHE_ROOT:-tmp/rubocop_cache}"
+
+group=all
+if [[ "${1:-}" == "--group" ]]; then
+  if [[ $# -lt 2 ]]; then
+    echo "$usage" >&2
+    exit 1
+  fi
+
+  group="$2"
+  shift 2
+fi
+
+run_code_quality() {
+  bundle exec rubocop
+  bundle exec idiomatic-rails-dead-code
+  bundle exec erb_lint --lint-all
+  bin/rails zeitwerk:check
+  npm ci
+  npm run lint:styles
+}
+
+run_tests() {
+  # Compiled assets are removed again: Propshaft would otherwise serve them in
+  # development instead of the current source.
+  bin/rails assets:precompile
+  bin/rails assets:clobber
+
+  bin/rails db:create db:schema:load
+  mkdir -p tmp/test-results
+  bundle exec rspec --format progress --format RspecJunitFormatter --out tmp/test-results/rspec.xml "$@"
+}
+
+case "$group" in
+  all)
+    run_code_quality
+    run_tests "$@"
+    ;;
+  code-quality)
+    if [[ $# -gt 0 ]]; then
+      echo 'the code-quality group does not accept RSpec arguments' >&2
+      exit 1
+    fi
+    run_code_quality
+    ;;
+  tests)
+    run_tests "$@"
+    ;;
+  *)
+    echo "unknown CI group: $group" >&2
+    echo "$usage" >&2
+    exit 1
+    ;;
+esac
