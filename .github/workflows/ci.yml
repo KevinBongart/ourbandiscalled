@@ -38,6 +38,12 @@ jobs:
       - run: bundle exec rubocop
       - run: bundle exec idiomatic-rails-dead-code
 
+  # Defined in security.yml, which also runs it every night.
+  security:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/security.yml
+
   deploy:
     needs: [test, lint]
     if: github.event_name == 'push'

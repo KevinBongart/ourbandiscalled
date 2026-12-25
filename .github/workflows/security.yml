@@ -1,0 +1,27 @@
+name: Security
+
+# Dependency audits change their answer without a commit: they read the advisory
+# database on the day they run. ci.yml calls this workflow for pull requests and
+# pushes to main; the schedule reruns it on main every night, so an advisory
+# published against a gem already in production is noticed within a day.
+on:
+  workflow_call:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bundle exec brakeman --no-pager
+      # Runs even when Brakeman failed, so one run reports everything.
+      - run: bundle exec bundle-audit check --update
+        if: ${{ !cancelled() }}
