@@ -11,12 +11,13 @@ cd "$(dirname "$0")/.."
 #   bin/ci --group rubocop         Ruby style
 #   bin/ci --group dead-code       definitions nothing uses
 #   bin/ci --group erb-lint        ERB templates
+#   bin/ci --group stylelint       CSS, using Node
 #   bin/ci --group zeitwerk        autoloading
 #   bin/ci --group assets          asset compilation
 #   bin/ci --group tests           RSpec, except the accessibility specs
 #   bin/ci --group accessibility   axe-core in headless Firefox
 
-groups=(rubocop dead-code erb-lint zeitwerk assets tests accessibility)
+groups=(rubocop dead-code erb-lint stylelint zeitwerk assets tests accessibility)
 accessibility_specs=spec/features/accessibility_spec.rb
 
 export RAILS_ENV="${RAILS_ENV:-test}"
@@ -39,6 +40,10 @@ run_group() {
       ;;
     erb-lint)
       bundle exec erb_lint --lint-all
+      ;;
+    stylelint)
+      npm ci
+      npm run lint:styles
       ;;
     zeitwerk)
       bin/rails zeitwerk:check

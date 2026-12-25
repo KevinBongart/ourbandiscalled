@@ -16,5 +16,6 @@
 /tmp
 /.claude
 
-# Ignore compiled assets.
+# Ignore installed npm packages and compiled assets.
+/node_modules
 /public/assets
