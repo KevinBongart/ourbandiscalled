@@ -16,8 +16,9 @@ cd "$(dirname "$0")/.."
 #   bin/ci --group assets          asset compilation
 #   bin/ci --group tests           RSpec, except the accessibility specs
 #   bin/ci --group accessibility   axe-core in headless Firefox
+#   bin/ci --group security        vulnerabilities this branch would add to main
 
-groups=(rubocop dead-code erb-lint stylelint zeitwerk assets tests accessibility)
+groups=(rubocop dead-code erb-lint stylelint zeitwerk assets tests accessibility security)
 accessibility_specs=spec/features/accessibility_spec.rb
 
 export RAILS_ENV="${RAILS_ENV:-test}"
@@ -61,6 +62,9 @@ run_group() {
     accessibility)
       bin/rails db:create db:schema:load
       bundle exec rspec "$accessibility_specs"
+      ;;
+    security)
+      bin/security check
       ;;
     *)
       echo "unknown CI group: $1" >&2

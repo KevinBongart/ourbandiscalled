@@ -28,6 +28,8 @@ group :development, :test do
 end
 
 group :development do
+  gem "brakeman", require: false
+  gem "bundler-audit", require: false
   gem "listen"
   gem "idiomatic-rails", github: "KevinBongart/idiomatic-rails", require: false
   gem "rubocop-rails-omakase", require: false
