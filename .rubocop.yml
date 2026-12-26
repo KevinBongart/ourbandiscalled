@@ -3,3 +3,21 @@ inherit_gem:
 
 plugins:
   - idiomatic-rails
+
+# Class and method size, without blank lines and comments. Omakase has no
+# opinion on either, and nothing else stops a class from growing a few lines per
+# pull request.
+Metrics/ClassLength:
+  Enabled: true
+  Max: 150
+
+Metrics/ModuleLength:
+  Enabled: true
+  Max: 150
+
+# A long migration cannot be usefully split, so migrations have no method limit.
+Metrics/MethodLength:
+  Enabled: true
+  Max: 20
+  Exclude:
+    - "db/migrate/**/*"
