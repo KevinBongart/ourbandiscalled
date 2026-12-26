@@ -116,16 +116,18 @@ separately on a pull request. `bin/ci --group <name>` runs one locally:
 | `assets` | Asset compilation, then removes the output |
 | `tests` | RSpec, except the accessibility specs |
 | `accessibility` | The axe-core specs in headless Firefox |
-| `security` | Brakeman, bundler-audit and `npm audit` |
+| `security` | `bin/security check`: bundler-audit, `npm audit` and Brakeman |
 
 The linters use their upstream rules without a project-specific house style. The
 `tests` and `accessibility` groups reload the schema into the test database. A
 new group also needs a job in `.github/workflows/ci.yml`, listed in the deploy
 job's `needs`.
 
-`security` fetches the advisory databases, so it can fail without a code change.
-`.github/workflows/security.yml` runs it for pull requests, for pushes to `main`,
-and on `main` every night. It is left out of the deploy job's `needs` on purpose.
+`security` fails only for what a branch adds to `main`. What `main` already has is
+listed and never blocks a merge or a deployment. Every night
+`.github/workflows/security-fixes.yml` runs `bin/security fix`, which opens or
+updates one pull request (branch `security-fixes`) with the gem updates and one
+issue for anything it cannot fix.
 
 Use `bundle exec rspec --tag ~js` for a fast run without a browser. Set
 `DATABASE_URL=postgresql:///ourbandiscalled_test_<suffix>` to give parallel
