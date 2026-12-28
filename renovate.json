@@ -8,14 +8,19 @@
     {
       "description": "Patch and minor updates to 1.0+ packages merge on their own once every check passes",
       "matchUpdateTypes": ["patch", "minor"],
-      "matchCurrentVersion": "!/^0/",
+      "matchCurrentVersion": "!/^v?0/",
       "automerge": true
     },
     {
       "description": "Below 1.0 a minor release may break the API, so only patches merge on their own",
       "matchUpdateTypes": ["patch"],
-      "matchCurrentVersion": "/^0/",
+      "matchCurrentVersion": "/^v?0/",
       "automerge": true
+    },
+    {
+      "description": "Only the deploy job uses this action, and pull requests skip that job, so their checks say nothing about it",
+      "matchPackageNames": ["webfactory/ssh-agent"],
+      "automerge": false
     },
     {
       "description": "A new Ruby, Node or Postgres waits for a person, even when it is only a minor release",

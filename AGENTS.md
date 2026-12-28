@@ -130,9 +130,9 @@ job's `needs`.
 
 `security` fails only for what a branch adds to `main`. What `main` already has is
 listed and never blocks a merge or a deployment. Renovate (`renovate.json`) opens
-the updates. Patch and minor updates merge, and so deploy, on their own once CI
-passes. Major updates and the lockfile refresh, which also updates indirect
-dependencies, wait for a person.
+the updates. Most patch and minor updates merge, and so deploy, on their own once
+CI passes. Major updates, a new Ruby or Node, and the lockfile refresh, which also
+updates indirect dependencies, wait for a person.
 
 Before opening a pull request, review the change against
 [REVIEW.md](REVIEW.md), which covers duplicated code and the size limits.
