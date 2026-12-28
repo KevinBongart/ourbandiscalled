@@ -116,6 +116,7 @@ separately on a pull request. `bin/ci --group <name>` runs one locally:
 | `assets` | Asset compilation, then removes the output |
 | `tests` | RSpec, except the accessibility specs |
 | `accessibility` | The axe-core specs in headless Firefox |
+| `security` | `bin/security check`: bundler-audit, `npm audit` and Brakeman |
 
 The linters use their upstream rules without a project-specific house style,
 except that `.rubocop.yml` caps class and method size: 150 lines for a class or
@@ -123,8 +124,15 @@ module, 20 for a method, with no method limit for migrations. Split code that
 hits a limit; do not disable the cop, raise the limit, or add a
 `.rubocop_todo.yml`.
 
-The last two groups reload the schema into the test database. A new group also
-needs a job in `.github/workflows/ci.yml`, listed in the deploy job's `needs`.
+The `tests` and `accessibility` groups reload the schema into the test database. A
+new group also needs a job in `.github/workflows/ci.yml`, listed in the deploy
+job's `needs`.
+
+`security` fails only for what a branch adds to `main`. What `main` already has is
+listed and never blocks a merge or a deployment. Every night
+`.github/workflows/security-fixes.yml` runs `bin/security fix`, which opens or
+updates one pull request (branch `security-fixes`) with the gem updates and one
+issue for anything it cannot fix.
 
 Before opening a pull request, review the change against
 [REVIEW.md](REVIEW.md), which covers duplicated code and the size limits.

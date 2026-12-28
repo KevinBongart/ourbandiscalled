@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by bin/security on the branch it opens a pull request from.
+  workflow_dispatch:
 
 # One job per bin/ci group, with matching names. Every check must be listed in
 # the deploy job's `needs`, or a failure would not stop a deployment.
@@ -103,8 +105,21 @@ jobs:
           bundler-cache: true
       - run: bin/ci --group accessibility
 
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      # For npm audit, which reads package-lock.json and installs nothing.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: bin/ci --group security
+
   deploy:
-    needs: [rubocop, dead-code, erb-lint, stylelint, zeitwerk, assets, tests, accessibility]
+    needs: [rubocop, dead-code, erb-lint, stylelint, zeitwerk, assets, tests, accessibility, security]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     concurrency: deploy

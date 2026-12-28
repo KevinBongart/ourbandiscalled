@@ -63,7 +63,12 @@ GEM
       smart_properties
     bigdecimal (4.1.3)
     bindex (0.8.1)
+    brakeman (8.1.1)
+      racc
     builder (3.3.0)
+    bundler-audit (0.9.3)
+      bundler (>= 1.2.0)
+      thor (~> 1.0)
     byebug (13.0.0)
       reline (>= 0.6.0)
     capybara (3.40.0)
@@ -300,6 +305,8 @@ DEPENDENCIES
   activemodel (~> 8.1)
   activerecord (~> 8.1)
   axe-core-rspec
+  brakeman
+  bundler-audit
   capybara
   erb_lint (~> 0.9)
   faraday
