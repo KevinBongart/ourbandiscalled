@@ -129,10 +129,10 @@ new group also needs a job in `.github/workflows/ci.yml`, listed in the deploy
 job's `needs`.
 
 `security` fails only for what a branch adds to `main`. What `main` already has is
-listed and never blocks a merge or a deployment. Every night
-`.github/workflows/security-fixes.yml` runs `bin/security fix`, which opens or
-updates one pull request (branch `security-fixes`) with the gem updates and one
-issue for anything it cannot fix.
+listed and never blocks a merge or a deployment. Renovate (`renovate.json`) opens
+the updates. Patch and minor updates merge, and so deploy, on their own once CI
+passes. Major updates and the lockfile refresh, which also updates indirect
+dependencies, wait for a person.
 
 Before opening a pull request, review the change against
 [REVIEW.md](REVIEW.md), which covers duplicated code and the size limits.

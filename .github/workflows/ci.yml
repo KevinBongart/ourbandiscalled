@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Started by bin/security on the branch it opens a pull request from.
-  workflow_dispatch:
 
 # One job per bin/ci group, with matching names. Every check must be listed in
 # the deploy job's `needs`, or a failure would not stop a deployment.
